@@ -173,6 +173,15 @@
         },
         {
           "type": "user",
+          "img": "avatars/kolofor.png",
+          "name": "Kolofor",
+          "nameColor": "#d2a61e",
+          "tag": "Будущее слепо",
+          "tagColor": "#4a1d02",
+          "text": "Ещё один доверенный чловек, который доверил свою игру, ведь он был готов казнить неверных, лишь бы повелитель взошел на трон."
+        },
+        {
+          "type": "user",
           "img": "avatars/Arcane.png",
           "name": "Аркейн",
           "nameColor": "#dac69f",
