@@ -5,12 +5,21 @@
     <meta charset="UTF-8">
     <title>Реестр всех</title>
     <link rel="icon" type="image/png" href="assets/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link id="font-css" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Underdog&display=swap"
+        media="print" onload="this.media='all';this.dataset.state='ok'"
+        onerror="this.media='all';this.dataset.state='err'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Underdog&display=swap">
+    </noscript>
 
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: 'Underdog', Calibri, system-ui, sans-serif;
         }
 
         html,
@@ -20,7 +29,7 @@
             overflow: hidden;
             background-color: #121214;
             color: #dbdee1;
-            font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-synthesis: none;
         }
 
         #start-screen {
@@ -67,8 +76,14 @@
         }
 
         #loader-zone,
-        #loader-zone * {
+        #loader-zone *,
+        #preloader_error,
+        #preloader_error * {
             font-family: Arial, "Liberation Sans", "Helvetica Neue", Helvetica, sans-serif;
+        }
+
+        #loader-zone,
+        #loader-zone * {
             transition: color 0.5s ease, text-shadow 0.5s ease, background-color 0.5s ease,
                 border-color 0.5s ease, box-shadow 0.5s ease, opacity 0.8s ease, transform 0.8s ease;
         }
@@ -547,7 +562,6 @@
             font-weight: 700;
             padding: 1px 4px;
             border-radius: 3px;
-            text-transform: uppercase;
         }
 
         .discord-text {
@@ -724,7 +738,6 @@
     </div>
 
     <div class="global" id="global_container">
-        <!-- Кнопка Назад -->
         <button class="back-btn" id="back_btn">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
                 <defs>
@@ -740,7 +753,6 @@
             <span>Назад</span>
         </button>
 
-        <!-- Стартовые колонки -->
         <div class="selector" id="selector_left">
             <img id="img_left" src="assets/left.png" alt="LEFT">
         </div>
@@ -751,7 +763,6 @@
             <img id="img_right" src="assets/right.png" alt="RIGHT">
         </div>
 
-        <!-- Раздел Реестра -->
         <div class="register page-view" id="register_section">
             <header class="register-header">
                 <h2 id="register_title">Реестр</h2>
@@ -763,7 +774,6 @@
             </div>
         </div>
 
-        <!-- Раздел О нас -->
         <div class="about page-view" id="about_section">
             <h1 id="about_title">О нас</h1>
             <p id="about_description"></p>
@@ -772,6 +782,9 @@
     </div>
 
     <script>
+        const SITE_FONT = 'Underdog';
+        const FONT_SAMPLE = 'АаБбВвЯя Aa';
+        const FONT_TIMEOUT_MS = 8000;
         const GREETING = 'Этот реестр посвящен сообществу Absolute Aloned Lex ';
         const PRE_DELAY_MS = 250;
         const WHITE_MS = 500;
@@ -917,13 +930,23 @@
             document.getElementById('ld-fill').style.width = pct + '%';
         }
 
-        function preloadImages(urlList) {
+        function loadSiteFont() {
+            const link = document.getElementById('font-css');
+            const cssReady = new Promise(resolve => {
+                if (!link || link.dataset.state) return resolve();
+                link.addEventListener('load', resolve, { once: true });
+                link.addEventListener('error', resolve, { once: true });
+            });
+            const timeout = new Promise(resolve => setTimeout(resolve, FONT_TIMEOUT_MS));
+            return Promise.race([
+                cssReady.then(() => document.fonts.load(`16px ${SITE_FONT}`, FONT_SAMPLE)),
+                timeout
+            ]).catch(() => { });
+        }
+
+        function preloadAssets(urlList) {
             return new Promise((resolve) => {
-                const total = urlList.length;
-                if (total === 0) {
-                    resolve({ failedCount: 0 });
-                    return;
-                }
+                const total = urlList.length + 1;
 
                 let loadedCount = 0;
                 let failedCount = 0;
@@ -940,6 +963,8 @@
 
                     if (loadedCount >= total) resolve({ failedCount });
                 };
+
+                loadSiteFont().then(() => onFinished(false));
 
                 urlList.forEach(url => {
                     const img = new Image();
@@ -1008,9 +1033,9 @@
                 siteConfig = await res.json();
 
                 const imageUrls = collectAllImageUrls(siteConfig);
-                setLoaderProgress(0, imageUrls.length, 0);
+                setLoaderProgress(0, imageUrls.length + 1, 0);
 
-                const result = await preloadImages(imageUrls);
+                const result = await preloadAssets(imageUrls);
 
                 applyRandomImages();
                 renderAboutSection();
@@ -1037,6 +1062,7 @@
                 }
             } catch (err) {
                 console.error('Ошибка при инициализации:', err);
+                await loadSiteFont();
                 setupReady = true;
                 finishLoading();
             }
