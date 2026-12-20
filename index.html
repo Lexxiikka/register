@@ -23,85 +23,162 @@
             font-family: 'gg sans', 'Noto Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
         }
 
-        .preloader-overlay {
+        #start-screen {
+            --ld-accent: #7b01fb;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: #0e0e10;
-            z-index: 9999;
+            inset: 0;
+            background: #1f1f1f;
             display: flex;
             flex-direction: column;
+            align-items: center;
             justify-content: center;
-            align-items: center;
-            gap: 18px;
+            z-index: 9999;
+            cursor: default;
             user-select: none;
-            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                        visibility 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: background-color 0.5s ease;
         }
 
-        .preloader-overlay.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
+        #start-screen.ready {
+            cursor: pointer;
         }
 
-        .preloader-content {
+        #start-screen.ld-white {
+            background: #000;
+        }
+
+        #start-screen.ld-fade {
+            background: rgba(0, 0, 0, 0.75);
+            transition-duration: 0.8s;
+        }
+
+        #start-screen.hidden,
+        #loader-zone.hidden {
+            display: none !important;
+        }
+
+        #loader-zone {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 18px;
+            gap: 16px;
+            width: min(560px, 86vw);
+            text-align: center;
+            transform: translateY(-3vh);
         }
 
-        .preloader-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            letter-spacing: 0.8px;
-            color: #f2f3f5;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        #loader-zone,
+        #loader-zone * {
+            font-family: Arial, "Liberation Sans", "Helvetica Neue", Helvetica, sans-serif;
+            transition: color 0.5s ease, text-shadow 0.5s ease, background-color 0.5s ease,
+                border-color 0.5s ease, box-shadow 0.5s ease, opacity 0.8s ease, transform 0.8s ease;
         }
 
-        .preloader-spinner {
-            width: 20px;
-            height: 20px;
-            border: 2px solid #2b2d31;
-            border-top: 2px solid #5865f2;
+        .ld-title {
+            font-size: 30px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #fff;
+            text-shadow: 2px 2px 2px #000;
+        }
+
+        .ld-subtitle {
+            font-size: 12px;
+            line-height: 1.3;
+            color: #151515;
+        }
+
+        .ld-text {
+            font-size: 16px;
+            line-height: 1.4;
+            color: #fff;
+            text-shadow: 2px 2px 2px #000;
+        }
+
+        .ld-spinner {
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
-            animation: preloaderSpin 0.8s linear infinite;
+            border: 5px solid rgba(123, 1, 251, 0.25);
+            border-top-color: var(--ld-accent);
+            box-shadow: 0 0 14px rgba(123, 1, 251, 0.45);
+            animation: ldSpin 0.9s linear infinite;
         }
 
-        @keyframes preloaderSpin {
-            100% { transform: rotate(360deg); }
+        @keyframes ldSpin {
+            to {
+                transform: rotate(360deg);
+            }
         }
 
-        .preloader-track {
-            width: 280px;
-            height: 6px;
-            background-color: #1e1f22;
-            border-radius: 8px;
+        .ld-bar {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #333;
             overflow: hidden;
-            position: relative;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
         }
 
-        .preloader-bar {
+        #loader-zone .ld-fill {
             height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #5865f2, #7983f5);
-            border-radius: 8px;
-            transition: width 0.25s ease-out;
-            box-shadow: 0 0 10px rgba(88, 101, 242, 0.5);
+            width: 0;
+            border-radius: 4px;
+            background: var(--ld-accent);
+            box-shadow: 0 0 10px rgba(123, 1, 251, 0.7);
+            transition: width 0.3s ease, background-color 0.5s ease, box-shadow 0.5s ease;
         }
 
-        .preloader-info {
+        .ld-counter {
             display: flex;
-            justify-content: space-between;
-            width: 280px;
-            font-size: 0.82rem;
-            color: #949ba4;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 18px;
+            font-size: 14px;
+            color: #bdbdbd;
+        }
+
+        .ld-counter b {
+            color: var(--ld-accent);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ld-white .ld-title,
+        .ld-white .ld-text,
+        .ld-white .ld-counter,
+        .ld-white .ld-counter b {
+            color: #fff;
+            text-shadow: 0 0 6px #fff, 0 0 14px rgba(255, 255, 255, 0.8);
+        }
+
+        .ld-white .ld-spinner {
+            border-color: rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            box-shadow: 0 0 12px #fff;
+        }
+
+        .ld-white .ld-bar {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px #fff;
+        }
+
+        #start-screen.ld-white .ld-fill {
+            background: #fff;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        .ld-fade .ld-item {
+            opacity: 0;
+            transform: scale(1.6);
+        }
+
+        body.site-pending .global > * {
+            visibility: hidden;
+        }
+
+        #start-text {
+            font-size: 24px;
+            color: #fff;
+            text-align: center;
         }
 
         .preloader-error {
@@ -615,20 +692,18 @@
     </style>
 </head>
 
-<body>
-    <!-- Экран предзагрузки -->
-    <div class="preloader-overlay" id="preloader">
-        <div class="preloader-content" id="preloader_content">
-            <div class="preloader-title">
-                <div class="preloader-spinner"></div>
-                <span>Загрузка ресурсов...</span>
-            </div>
-            <div class="preloader-track">
-                <div class="preloader-bar" id="preloader_bar"></div>
-            </div>
-            <div class="preloader-info">
-                <span id="preloader_status">0 / 0</span>
-                <span id="preloader_percent">0%</span>
+<body class="site-pending">
+    <div id="start-screen">
+        <div id="loader-zone">
+            <div class="ld-item"><div class="ld-spinner"></div></div>
+            <div class="ld-item ld-title">Идет загрузка контента сайта.</div>
+            <div class="ld-item ld-subtitle">Мы не можем вас пропустить, пока тут не станет красиво..</div>
+            <div class="ld-item ld-text">Подождите, совсем скоро мы покажем, зачем вы здесь.</div>
+            <div class="ld-item ld-bar"><div class="ld-fill" id="ld-fill"></div></div>
+            <div class="ld-item ld-counter">
+                <span>Загружено: <b id="ld-done">0</b> / <b id="ld-total">0</b></span>
+                <span>Осталось: <b id="ld-left">0</b></span>
+                <span><b id="ld-pct">0%</b></span>
             </div>
         </div>
 
@@ -644,6 +719,8 @@
                 <button class="preloader-btn preloader-btn-reload" id="btn_reload">ПЕРЕЗАГРУЗИТЬ</button>
             </div>
         </div>
+
+        <div id="start-text"></div>
     </div>
 
     <div class="global" id="global_container">
@@ -695,11 +772,26 @@
     </div>
 
     <script>
-        const preloader = document.getElementById('preloader');
-        const preloaderContent = document.getElementById('preloader_content');
-        const preloaderBar = document.getElementById('preloader_bar');
-        const preloaderPercent = document.getElementById('preloader_percent');
-        const preloaderStatus = document.getElementById('preloader_status');
+        const GREETING = 'Этот реестр посвящен сообществу Absolute Aloned Lex ';
+        const PRE_DELAY_MS = 250;
+        const WHITE_MS = 500;
+        const FADE_MS = 800;
+        const TYPE_MS = 100;
+        const BLINK_MS = 500;
+
+        const startScreen = document.getElementById('start-screen');
+        const startText = document.getElementById('start-text');
+        const loaderZone = document.getElementById('loader-zone');
+
+        let assetsReady = false;
+        let setupReady = false;
+        let siteReady = false;
+        let siteStarted = false;
+        let introTimer;
+        let typeTimer;
+        let blinkTimer;
+        let greetingIndex = 0;
+        let greetingCursor = true;
 
         const preloaderError = document.getElementById('preloader_error');
         const failedCountEl = document.getElementById('failed_count');
@@ -817,6 +909,14 @@
             return Array.from(urls);
         }
 
+        function setLoaderProgress(done, total, pct) {
+            document.getElementById('ld-done').textContent = done;
+            document.getElementById('ld-total').textContent = total;
+            document.getElementById('ld-left').textContent = total - done;
+            document.getElementById('ld-pct').textContent = pct + '%';
+            document.getElementById('ld-fill').style.width = pct + '%';
+        }
+
         function preloadImages(urlList) {
             return new Promise((resolve) => {
                 const total = urlList.length;
@@ -836,14 +936,9 @@
                         console.error(`[Preloader Error] Не удалось загрузить изображение: "${url}"`);
                     }
 
-                    const percent = Math.round((loadedCount / total) * 100);
-                    preloaderBar.style.width = `${percent}%`;
-                    preloaderPercent.textContent = `${percent}%`;
-                    preloaderStatus.textContent = `${loadedCount} / ${total}`;
+                    setLoaderProgress(loadedCount, total, Math.round((loadedCount / total) * 100));
 
-                    if (loadedCount >= total) {
-                        setTimeout(() => resolve({ failedCount }), 300);
-                    }
+                    if (loadedCount >= total) resolve({ failedCount });
                 };
 
                 urlList.forEach(url => {
@@ -855,22 +950,75 @@
             });
         }
 
+        function finishLoading() {
+            const total = Number(document.getElementById('ld-total').textContent) || 0;
+            setLoaderProgress(total, total, 100);
+            assetsReady = true;
+            tryBeginIntro();
+        }
+
+        function tryBeginIntro() {
+            if (siteReady || !assetsReady || !setupReady) return;
+            siteReady = true;
+            startScreen.classList.add('ready');
+            beginIntro();
+        }
+
+        function beginIntro() {
+            introTimer = setTimeout(() => {
+                startScreen.classList.add('ld-white');
+                introTimer = setTimeout(() => {
+                    startScreen.classList.add('ld-fade');
+                    introTimer = setTimeout(() => {
+                        loaderZone.classList.add('hidden');
+                        runGreeting();
+                    }, FADE_MS);
+                }, WHITE_MS);
+            }, PRE_DELAY_MS);
+        }
+
+        function runGreeting() {
+            if (greetingIndex <= GREETING.length) {
+                startText.textContent = GREETING.slice(0, greetingIndex) + (greetingCursor ? '|' : ' ');
+                if (greetingIndex < GREETING.length) greetingIndex++;
+                typeTimer = setTimeout(runGreeting, TYPE_MS);
+            } else {
+                blinkTimer = setInterval(() => {
+                    greetingCursor = !greetingCursor;
+                    startText.textContent = GREETING + (greetingCursor ? '|' : ' ');
+                }, BLINK_MS);
+            }
+        }
+
+        function handleStartClick() {
+            if (!siteReady || siteStarted) return;
+            siteStarted = true;
+            clearTimeout(introTimer);
+            clearTimeout(typeTimer);
+            clearInterval(blinkTimer);
+            startScreen.classList.add('hidden');
+            document.body.classList.remove('site-pending');
+        }
+
+        startScreen.addEventListener('click', handleStartClick);
+
         async function initApp() {
             try {
                 const res = await fetch('config.json');
                 siteConfig = await res.json();
 
                 const imageUrls = collectAllImageUrls(siteConfig);
-                preloaderStatus.textContent = `0 / ${imageUrls.length}`;
+                setLoaderProgress(0, imageUrls.length, 0);
 
                 const result = await preloadImages(imageUrls);
 
                 applyRandomImages();
                 renderAboutSection();
                 renderFooterLinks();
+                setupReady = true;
 
                 if (result.failedCount > 0) {
-                    preloaderContent.style.display = 'none';
+                    loaderZone.classList.add('hidden');
                     failedCountEl.textContent = result.failedCount;
                     preloaderError.style.display = 'flex';
 
@@ -878,15 +1026,19 @@
                         window.location.reload();
                     });
 
-                    btnContinue.addEventListener('click', () => {
-                        preloader.classList.add('hidden');
+                    btnContinue.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        preloaderError.style.display = 'none';
+                        loaderZone.classList.remove('hidden');
+                        finishLoading();
                     });
                 } else {
-                    preloader.classList.add('hidden');
+                    finishLoading();
                 }
             } catch (err) {
                 console.error('Ошибка при инициализации:', err);
-                preloader.classList.add('hidden');
+                setupReady = true;
+                finishLoading();
             }
         }
 
